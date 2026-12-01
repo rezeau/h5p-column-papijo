@@ -1,5 +1,29 @@
 # Changelog
 
+## 1.22.0 - 2026-12-01
+
+### Compatibility
+
+- Replace the allowed H5P.ConcordancesPapiJo 1.1 child with 1.2; do not retain the 1.1 option.
+- Use the separately installed ConcordancesPapiJo 1.2.0, which passed its CLI and WordPress acceptance tests.
+- Support H5P recursive content upgrades through the Column 1.21 -> 1.22 minor-version boundary and updated child semantics, as established in Phase 3A, without a custom Column upgrade script.
+- WordPress installation, normal recursive upgrades and manual learner acceptance passed.
+- Verified standalone Column 1.21 -> 1.22 recursively updates Concordances 1.1 -> 1.2,
+  preserving the original exercise, existing settings, localization and subcontent UUID.
+- Verified the separate InteractiveBook 1.17 -> 1.18 recursive chain preserves authored
+  parameters and both original UUIDs, changing only nested Column/Concordances references.
+- Retain all other child-library options, their order, Column runtime behavior and H5P Core API 1.28 unchanged. Existing H5P.AdvancedTextPapiJo 1.3 and H5P.AccordionPapiJo 1.2 compatibility is retained.
+
+### Release packaging
+
+- Correct the distribution to contain library directories only; remove the generated smoke-test activity metadata and content. Retain the Column/AdvancedText payload, add release preflights and manifest dependency closure checks, and verify archive bytes against staging.
+
+- Update release metadata to 1.22.0 and release guards for ConcordancesPapiJo 1.2 while preserving production immutability protections.
+- Reuse the accepted 40,759-byte libraries-only package containing ColumnPapiJo 1.22.0
+  and standard AdvancedText 1.1.21. ConcordancesPapiJo 1.2.0 remains separately installed.
+- Release archive SHA-256: `4EB8185BFB1446FE1EA9B8ADBFB9433210BCB803C97B15370FA2C3D718CB04B2`.
+- Preserve the previous 1.21.1 archive. No package rebuild is needed for release finalization.
+
 ## 1.21.1 - 2026-11-22
 
 ### Compatibility

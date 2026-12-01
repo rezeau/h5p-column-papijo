@@ -53,7 +53,7 @@ for (const file of protectedFiles) {
     }
     const newline = baselineText.includes('\r\n') ? '\r\n' : '\n';
     baselineText = baselineText.replace(childAnchor,
-      childAnchor + newline + '            "H5P.ConcordancesPapiJo 1.1",');
+      childAnchor + newline + '            "H5P.ConcordancesPapiJo 1.2",');
     baselineBytes = Buffer.from(baselineText);
   }
   const workingBytes = fs.readFileSync(path.join(root, file));

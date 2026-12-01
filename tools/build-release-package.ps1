@@ -7,6 +7,11 @@ param(
 $ErrorActionPreference = 'Stop'
 
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
+# Validate approved metadata and immutable production files before staging output.
+foreach ($check in @('verify-production-immutability.cjs', 'verify-release-metadata.cjs')) {
+  & node (Join-Path $PSScriptRoot $check)
+  if ($LASTEXITCODE -ne 0) { throw "Release preflight failed: $check" }
+}
 if ([string]::IsNullOrWhiteSpace($OutputDirectory)) {
   $OutputDirectory = $root
 }
@@ -21,6 +26,8 @@ $stage = Join-Path ([System.IO.Path]::GetTempPath()) "column-papijo-release-$([g
 $zipPath = [System.IO.Path]::ChangeExtension($outputPath, '.zip')
 
 $forbiddenPatterns = @(
+  '^h5p\.json$',
+  '^content(/|$)',
   '(^|/)\.[^/]+',
   '(^|/)(crowdin\.yml|package\.json|package-lock\.json|\.gitignore|\.eslintrc(?:\.json)?|\.h5pignore)$',
   '(^|/)(\.github|\.git|node_modules|tests|tools|src|source)(/|$)',
@@ -107,13 +114,13 @@ try {
         if ([regex]::Matches($expectedText, [regex]::Escape($childAnchor)).Count -ne 1) {
           throw 'Expected exactly one Collage child anchor in baseline semantics.'
         }
-        $expectedText = $expectedText.Replace($childAnchor, $childAnchor + "`n" + '            "H5P.ConcordancesPapiJo 1.1",')
+        $expectedText = $expectedText.Replace($childAnchor, $childAnchor + "`n" + '            "H5P.ConcordancesPapiJo 1.2",')
         $expectedJson = $expectedText | ConvertFrom-Json
         $workingJson = Get-Content -Raw -LiteralPath (Join-Path $root $relativePath) | ConvertFrom-Json
         $expectedCanonical = $expectedJson | ConvertTo-Json -Compress -Depth 100
         $workingCanonical = $workingJson | ConvertTo-Json -Compress -Depth 100
         if ($workingCanonical -cne $expectedCanonical) {
-          throw 'semantics.json differs from H5P.ColumnPapiJo 1.20.0 beyond the approved AdvancedTextPapiJo 1.3 and AccordionPapiJo 1.2 substitutions and ConcordancesPapiJo 1.1 addition.'
+          throw 'semantics.json differs from H5P.ColumnPapiJo 1.20.0 beyond the approved AdvancedTextPapiJo 1.3 and AccordionPapiJo 1.2 substitutions and ConcordancesPapiJo 1.2 addition.'
         }
       }
       else {
@@ -147,60 +154,6 @@ try {
     Copy-AllowlistedFile -SourceRoot $AdvancedTextPath -RelativePath $relativePath -DestinationRoot $advancedTextDestination
   }
 
-  $h5pMetadata = [ordered]@{
-    title = "ColumnPapiJo $version"
-    language = 'en'
-    mainLibrary = $library.machineName
-    embedTypes = @('iframe')
-    license = 'U'
-    defaultLanguage = 'en'
-    preloadedDependencies = @(
-      [ordered]@{
-        machineName = $advancedTextLibrary.machineName
-        majorVersion = $advancedTextLibrary.majorVersion
-        minorVersion = $advancedTextLibrary.minorVersion
-      },
-      [ordered]@{
-        machineName = $library.machineName
-        majorVersion = $library.majorVersion
-        minorVersion = $library.minorVersion
-      }
-    )
-  }
-  $content = [ordered]@{
-    content = @(
-      [ordered]@{
-        content = [ordered]@{
-          library = 'H5P.AdvancedText 1.1'
-          params = [ordered]@{
-            text = "<p>H5P.ColumnPapiJo $version release smoke test.</p>"
-          }
-          subContentId = '9bcdd494-7b80-4fb9-9e91-211cd1f17a04'
-          metadata = [ordered]@{
-            contentType = 'Text'
-            license = 'U'
-            title = 'ColumnPapiJo release smoke-test text'
-          }
-        }
-        useSeparator = 'auto'
-      }
-    )
-  }
-
-  $utf8NoBom = [System.Text.UTF8Encoding]::new($false)
-  [System.IO.File]::WriteAllText(
-    (Join-Path $stage 'h5p.json'),
-    ($h5pMetadata | ConvertTo-Json -Depth 10),
-    $utf8NoBom
-  )
-  $contentDirectory = Join-Path $stage 'content'
-  New-Item -ItemType Directory -Path $contentDirectory -Force | Out-Null
-  [System.IO.File]::WriteAllText(
-    (Join-Path $contentDirectory 'content.json'),
-    ($content | ConvertTo-Json -Depth 10),
-    $utf8NoBom
-  )
-
   $stagedFiles = @(Get-ChildItem -Recurse -File -LiteralPath $stage)
   foreach ($file in $stagedFiles) {
     $relativePath = $file.FullName.Substring($stage.Length + 1).Replace('\', '/')
@@ -214,14 +167,26 @@ try {
     }
   }
 
-  foreach ($dependency in $h5pMetadata.preloadedDependencies) {
-    $dependencyFolder = Join-Path $stage "$($dependency.machineName)-$($dependency.majorVersion).$($dependency.minorVersion)"
-    if (-not (Test-Path -LiteralPath (Join-Path $dependencyFolder 'library.json') -PathType Leaf)) {
-      throw "Dependency closure is incomplete: $($dependency.machineName) $($dependency.majorVersion).$($dependency.minorVersion)"
+  # Validate the intended two-library payload and every declared manifest dependency.
+  $stagedLibraries = @(
+    (Test-StagedLibrary -LibraryDirectory $columnDestination),
+    (Test-StagedLibrary -LibraryDirectory $advancedTextDestination)
+  )
+  foreach ($manifest in $stagedLibraries) {
+    foreach ($section in @('preloadedDependencies', 'editorDependencies', 'dynamicDependencies')) {
+      foreach ($dependency in @($manifest.$section)) {
+        if ($null -eq $dependency) { continue }
+        $dependencyKey = "$($dependency.machineName)-$($dependency.majorVersion).$($dependency.minorVersion)"
+        $dependencyFolder = Join-Path $stage $dependencyKey
+        if (-not (Test-Path -LiteralPath (Join-Path $dependencyFolder 'library.json') -PathType Leaf)) {
+          throw "Dependency closure is incomplete: $dependencyKey"
+        }
+        Test-StagedLibrary -LibraryDirectory $dependencyFolder | Out-Null
+      }
     }
   }
 
-  $expectedTopDirectories = @('content', $libraryFolderName, $advancedTextFolderName)
+  $expectedTopDirectories = @($libraryFolderName, $advancedTextFolderName)
   $unexpectedTopDirectories = @(Get-ChildItem -LiteralPath $stage -Directory |
     Where-Object { $_.Name -notin $expectedTopDirectories })
   if ($unexpectedTopDirectories.Count -gt 0) {
@@ -236,7 +201,18 @@ try {
   if (Test-Path -LiteralPath $outputPath) {
     Remove-Item -LiteralPath $outputPath -Force
   }
-  Compress-Archive -Path (Join-Path $stage '*') -DestinationPath $zipPath -CompressionLevel Optimal
+  # File entries only: no activity metadata, content, or explicit directory entries.
+  Add-Type -AssemblyName System.IO.Compression.FileSystem
+  $writer = [System.IO.Compression.ZipFile]::Open($zipPath, [System.IO.Compression.ZipArchiveMode]::Create)
+  try {
+    foreach ($file in $stagedFiles | Sort-Object FullName) {
+      $relativePath = $file.FullName.Substring($stage.Length + 1).Replace('\', '/')
+      [System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile(
+        $writer, $file.FullName, $relativePath, [System.IO.Compression.CompressionLevel]::Optimal
+      ) | Out-Null
+    }
+  }
+  finally { $writer.Dispose() }
   Move-Item -LiteralPath $zipPath -Destination $outputPath
 
   Add-Type -AssemblyName System.IO.Compression.FileSystem
@@ -247,9 +223,12 @@ try {
     if ($duplicates.Count -gt 0) {
       throw "Duplicate archive entries: $($duplicates.Name -join ', ')"
     }
+    if ($archive.Entries.Count -ne $stagedFiles.Count) {
+      throw 'Archive file count differs from the allowlisted staging payload.'
+    }
     foreach ($entry in $archive.Entries) {
       $normalized = $entry.FullName.Replace('\', '/')
-      if ($normalized -match '(^/)|(^[A-Za-z]:)|(^|/)\.\.(/|$)') {
+      if ($normalized.Contains('\') -or $normalized -match '(^/)|(^[A-Za-z]:)|(^|/)\.\.(/|$)') {
         throw "Unsafe archive entry: $normalized"
       }
       foreach ($pattern in $forbiddenPatterns) {
@@ -257,11 +236,18 @@ try {
           throw "Forbidden development file in archive: $normalized"
         }
       }
+      if ($normalized.EndsWith('/') -or ($normalized.Split('/')[0] -notin $expectedTopDirectories)) {
+        throw "Unexpected distribution entry: $normalized"
+      }
       if (-not $normalized.EndsWith('/')) {
         $stream = $entry.Open()
         try {
-          $buffer = New-Object byte[] 8192
-          while ($stream.Read($buffer, 0, $buffer.Length) -gt 0) {}
+          $hasher = [System.Security.Cryptography.SHA256]::Create()
+          try { $actualHash = [System.BitConverter]::ToString($hasher.ComputeHash($stream)).Replace('-', '') }
+          finally { $hasher.Dispose() }
+          $stagedPath = Join-Path $stage ($normalized -replace '/', [System.IO.Path]::DirectorySeparatorChar)
+          $expectedHash = (Get-FileHash -LiteralPath $stagedPath -Algorithm SHA256).Hash
+          if ($actualHash -ne $expectedHash) { throw "Archive payload differs from staging: $normalized" }
         }
         finally {
           $stream.Dispose()
@@ -281,6 +267,8 @@ try {
   Write-Output "SHA-256: $($hash.Hash)"
   Write-Output "Archive entries: $($entryNames.Count)"
   Write-Output "Bundled libraries: $libraryFolderName, $advancedTextFolderName"
+  Write-Output 'Distribution: libraries only; no h5p.json or content directory'
+  Write-Output 'Manifest dependency closure and archive/staging SHA-256 equality: passed'
   Write-Output 'Forbidden development files: none'
 }
 finally {

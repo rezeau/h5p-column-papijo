@@ -5,7 +5,7 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 
 const baseline = 'v1.20.0';
-const requiredVersion = '1.21.1';
+const requiredVersion = '1.22.0';
 const root = path.resolve(__dirname, '..');
 const library = JSON.parse(fs.readFileSync(path.join(root, 'library.json'), 'utf8'));
 const packageMetadata = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
@@ -16,7 +16,7 @@ const baselineLibrary = JSON.parse(execFileSync(
 ));
 
 const version = `${library.majorVersion}.${library.minorVersion}.${library.patchVersion}`;
-const expectedVersion = `${baselineLibrary.majorVersion}.${baselineLibrary.minorVersion + 1}.1`;
+const expectedVersion = `${baselineLibrary.majorVersion}.${baselineLibrary.minorVersion + 2}.0`;
 
 if (version !== requiredVersion || version !== expectedVersion) {
   throw new Error(`Expected release-version transition ${baselineLibrary.majorVersion}.${baselineLibrary.minorVersion}.${baselineLibrary.patchVersion} to ${requiredVersion}, found ${version}.`);
@@ -70,13 +70,13 @@ if (expectedSemantics.split(childAnchor).length !== 2) {
   throw new Error('Expected exactly one Collage child anchor in baseline semantics.');
 }
 expectedSemantics = expectedSemantics.replace(childAnchor,
-  childAnchor + '\n            "H5P.ConcordancesPapiJo 1.1",');
+  childAnchor + '\n            "H5P.ConcordancesPapiJo 1.2",');
 if (JSON.stringify(JSON.parse(expectedSemantics)) !==
     JSON.stringify(JSON.parse(fs.readFileSync(path.join(root, 'semantics.json'), 'utf8')))) {
-  throw new Error('Release semantics must contain exactly the two approved child-version substitutions and the ConcordancesPapiJo 1.1 addition.');
+  throw new Error('Release semantics must contain exactly the two approved child-version substitutions and the ConcordancesPapiJo 1.2 addition.');
 }
 if (fs.existsSync(path.join(root, 'upgrades.js'))) {
-  throw new Error('Column 1.21 uses H5P recursive upgrades without a custom upgrades.js.');
+  throw new Error('Column 1.22 uses H5P recursive upgrades without a custom upgrades.js.');
 }
 
 console.log(`Release metadata validation passed for H5P.ColumnPapiJo ${version}.`);
