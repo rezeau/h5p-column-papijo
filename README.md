@@ -5,9 +5,9 @@ Display a list of content in a column format, each one below the next one.
 
 Column "Papi Jo" (the H5P.ColumnPapiJo library) is a modified version which accepts the "papi Jo" versions of Dialog Cards and Drag & Drop activities.
 
-Current release: **1.22.0** (prepared for release). Replace H5P.ConcordancesPapiJo 1.1 with 1.2 as the permitted child library; install ConcordancesPapiJo 1.2.0 separately where used. The Column 1.21 -> 1.22 minor-version boundary and updated child semantics support H5P recursive content upgrades, as established in Phase 3A, without a custom Column upgrade script. WordPress installation, recursive content upgrades and manual learner acceptance have passed. Column runtime behavior and H5P Core API 1.28 remain unchanged. Existing H5P.AdvancedTextPapiJo 1.3 and H5P.AccordionPapiJo 1.2 compatibility is retained.
+Current release: [**1.22.0**](https://github.com/rezeau/h5p-column-papijo/releases/tag/v1.22.0). Column 1.22 permits H5P.ConcordancesPapiJo 1.2 in place of 1.1. Install ConcordancesPapiJo 1.2.0 separately where used. The Column 1.21 -> 1.22 minor-version boundary and updated child semantics support H5P recursive content upgrades, as established in Phase 3A, without a custom Column upgrade script. WordPress installation, recursive content upgrades and manual learner acceptance have passed. Column runtime behavior and H5P Core API 1.28 remain unchanged. Existing H5P.AdvancedTextPapiJo 1.3 and H5P.AccordionPapiJo 1.2 compatibility is retained.
 
-Verification consumes the actual local AdvancedTextPapiJo 1.3.0, tooltip editor 1.2.0, and AccordionPapiJo 1.2.0 working-tree candidates read-only and fails if they are missing or have different versions. Installed WordPress H5P eligibility, upgrade UI, recursive engine, validator, and dependency traversal code run against in-memory fixtures, without loading WordPress or writing content/database/installed libraries. InteractiveBookPapiJo 1.18.0 adopts ColumnPapiJo 1.22 in its separate compatibility release.
+Verification consumes the actual local AdvancedTextPapiJo 1.3.0, tooltip editor 1.2.0, and AccordionPapiJo 1.2.0 working-tree candidates read-only and fails if they are missing or have different versions. Installed WordPress H5P eligibility, upgrade UI, recursive engine, validator, and dependency traversal code run against in-memory fixtures, without loading WordPress or writing content/database/installed libraries. InteractiveBookPapiJo 1.18.0 uses ColumnPapiJo 1.22.
 
 See [CHANGELOG.md](CHANGELOG.md) for release details.
 
@@ -39,7 +39,8 @@ activity directory. Install through WordPress H5P Content > Libraries > Upload L
 not the content importer. Keep "Only update existing libraries" unchecked when adding
 Column 1.22; preserve installed older minor versions. Installation does not upgrade content.
 
-The approved public release artifact is the existing `H5P.ColumnPapiJo-1.22.0.h5p`:
+Download the published `H5P.ColumnPapiJo-1.22.0.h5p` from the release page.
+The archive is
 **40,759 bytes**, containing ColumnPapiJo **1.22.0** and AdvancedText **1.1.21** (the
 standard `H5P.AdvancedText`, distinct from AdvancedTextPapiJo). Its SHA-256 is:
 
@@ -47,7 +48,7 @@ standard `H5P.AdvancedText`, distinct from AdvancedTextPapiJo). Its SHA-256 is:
 4EB8185BFB1446FE1EA9B8ADBFB9433210BCB803C97B15370FA2C3D718CB04B2
 ```
 
-Reuse this verified archive for publication; do not rebuild it for this release. The
+The
 build command above documents the procedure for future builds. Installing the archive
 may update an older AdvancedText 1.1 patch to 1.1.21. ConcordancesPapiJo 1.2.0 must be
 installed separately where used. The previous 1.21.1 archive is retained unchanged.
