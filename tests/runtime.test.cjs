@@ -551,7 +551,7 @@ test('Row task discovery assumes exactly Row -> row column -> task nesting', () 
         }
       };
       return helpers.makeChild({
-        machineName: 'H5P.Row',
+        machineName: 'H5P.RowPapiJo',
         getInstances() {
           return [rowColumn];
         }
@@ -559,7 +559,7 @@ test('Row task discovery assumes exactly Row -> row column -> task nesting', () 
     }
   });
   const column = harness.instantiate({
-    content: [harness.makeColumnEntry('H5P.Row 1.3')]
+    content: [harness.makeColumnEntry('H5P.RowPapiJo 1.0')]
   });
 
   assert.equal(column.getInstances().length, 1);
@@ -574,7 +574,7 @@ test('Row without getInstances is ignored while a later ordinary task still comp
   const harness = createHarness({ childSpecs: [{}, { isTask: true }] });
   const column = harness.instantiate({
     content: [
-      harness.makeColumnEntry('H5P.Row 1.3'),
+      harness.makeColumnEntry('H5P.RowPapiJo 1.0'),
       harness.makeColumnEntry('H5P.CustomTask 1.0')
     ]
   });
@@ -595,13 +595,13 @@ test('Row null, empty, and malformed first-level instance results are ignored sa
     const harness = createHarness({
       childFactory(content, index, helpers) {
         return helpers.makeChild({
-          machineName: 'H5P.Row',
+          machineName: 'H5P.RowPapiJo',
           getInstances() { return value; }
         });
       }
     });
     const column = harness.instantiate({
-      content: [harness.makeColumnEntry('H5P.Row 1.3')]
+      content: [harness.makeColumnEntry('H5P.RowPapiJo 1.0')]
     });
     assert.equal(column.getInstances().length, 1);
     assert.equal(column.getInstances()[0].listenerCount('xAPI'), 0);
@@ -612,7 +612,7 @@ test('Row skips missing, empty, and malformed nested getInstances structures', (
   const harness = createHarness({
     childFactory(content, index, helpers) {
       return helpers.makeChild({
-        machineName: 'H5P.Row',
+        machineName: 'H5P.RowPapiJo',
         getInstances() {
           return [
             null,
@@ -629,7 +629,7 @@ test('Row skips missing, empty, and malformed nested getInstances structures', (
   });
 
   const column = harness.instantiate({
-    content: [harness.makeColumnEntry('H5P.Row 1.3')]
+    content: [harness.makeColumnEntry('H5P.RowPapiJo 1.0')]
   });
   assert.equal(column.getInstances()[0].listenerCount('xAPI'), 0);
 });
@@ -639,14 +639,14 @@ test('Row getInstances exceptions from inside an existing method still propagate
   const harness = createHarness({
     childFactory(content, index, helpers) {
       return helpers.makeChild({
-        machineName: 'H5P.Row',
+        machineName: 'H5P.RowPapiJo',
         getInstances() { throw expected; }
       });
     }
   });
 
   assert.throws(() => harness.instantiate({
-    content: [harness.makeColumnEntry('H5P.Row 1.3')]
+    content: [harness.makeColumnEntry('H5P.RowPapiJo 1.0')]
   }), (error) => error === expected);
 });
 
@@ -844,14 +844,14 @@ test('getXAPIData uses the Row-specific child extraction path', () => {
   const harness = createHarness({
     childFactory(content, index, helpers) {
       return helpers.makeChild({
-        machineName: 'H5P.Row',
+        machineName: 'H5P.RowPapiJo',
         getInstances() { return []; },
         getXAPIDataFromChildren() { return rowChildren; }
       });
     }
   });
   const column = harness.instantiate({
-    content: [harness.makeColumnEntry('H5P.Row 1.3')]
+    content: [harness.makeColumnEntry('H5P.RowPapiJo 1.0')]
   });
 
   assert.deepEqual(Array.from(column.getXAPIData().children), rowChildren);
@@ -867,7 +867,7 @@ test('Row without getXAPIDataFromChildren is ignored while ordinary child xAPI r
   });
   const column = harness.instantiate({
     content: [
-      harness.makeColumnEntry('H5P.Row 1.3'),
+      harness.makeColumnEntry('H5P.RowPapiJo 1.0'),
       harness.makeColumnEntry('H5P.AdvancedText 1.1')
     ]
   });
@@ -883,14 +883,14 @@ test('Row null and malformed xAPI results are ignored safely', () => {
     const harness = createHarness({
       childFactory(content, index, helpers) {
         return helpers.makeChild({
-          machineName: 'H5P.Row',
+          machineName: 'H5P.RowPapiJo',
           getInstances() { return []; },
           getXAPIDataFromChildren() { return value; }
         });
       }
     });
     const column = harness.instantiate({
-      content: [harness.makeColumnEntry('H5P.Row 1.3')]
+      content: [harness.makeColumnEntry('H5P.RowPapiJo 1.0')]
     });
     assert.deepEqual(Array.from(column.getXAPIData().children), []);
   }
@@ -902,12 +902,12 @@ test('a malformed Row does not block a later valid Row task or xAPI data', () =>
   const harness = createHarness({
     childFactory(content, index, helpers) {
       if (index === 0) {
-        return helpers.makeChild({ machineName: 'H5P.Row' });
+        return helpers.makeChild({ machineName: 'H5P.RowPapiJo' });
       }
 
       nestedTask = helpers.makeChild({ machineName: 'H5P.Blanks', isTask: true });
       return helpers.makeChild({
-        machineName: 'H5P.Row',
+        machineName: 'H5P.RowPapiJo',
         getInstances() {
           return [{ getInstances() { return [nestedTask]; } }];
         },
@@ -917,8 +917,8 @@ test('a malformed Row does not block a later valid Row task or xAPI data', () =>
   });
   const column = harness.instantiate({
     content: [
-      harness.makeColumnEntry('H5P.Row 1.3'),
-      harness.makeColumnEntry('H5P.Row 1.3')
+      harness.makeColumnEntry('H5P.RowPapiJo 1.0'),
+      harness.makeColumnEntry('H5P.RowPapiJo 1.0')
     ]
   });
 
@@ -935,14 +935,14 @@ test('Row xAPI exceptions from inside an existing method still propagate', () =>
   const harness = createHarness({
     childFactory(content, index, helpers) {
       return helpers.makeChild({
-        machineName: 'H5P.Row',
+        machineName: 'H5P.RowPapiJo',
         getInstances() { return []; },
         getXAPIDataFromChildren() { throw expected; }
       });
     }
   });
   const column = harness.instantiate({
-    content: [harness.makeColumnEntry('H5P.Row 1.3')]
+    content: [harness.makeColumnEntry('H5P.RowPapiJo 1.0')]
   });
 
   assert.throws(() => column.getXAPIData(), (error) => error === expected);
@@ -1082,4 +1082,20 @@ test('InteractiveVideo fullscreen control is removed after controls event', () =
   assert.equal(child.attachCalls.length, 1);
   child.trigger('controls');
   assert.equal(removes, 1);
+});
+
+
+test('RowPapiJo separator handling matches a single activity and suppresses automatic separators for multiple activities', () => {
+ function boxes(library, params, useSeparator) {
+  const h=createHarness();
+  const c=h.instantiate({content:[h.makeColumnEntry('H5P.AdvancedText 1.1'),h.makeColumnEntry(library,params,{useSeparator})]});
+  const target=h.createContainer();c.attach(target.$element);
+  function count(e){return (e.classList.contains('h5p-column-box-container')?1:0)+e.children.reduce((sum,child)=>sum+count(child),0);}
+  return count(target.element);
+ }
+ const activity={library:'H5P.Blanks 1.14',params:{}};
+ const row=content=>({columns:[{content:{library:'H5P.RowColumnPapiJo 1.0',params:{content}}}]});
+ assert.equal(boxes('H5P.RowPapiJo 1.0',row([activity]),'auto'),boxes(activity.library,activity.params,'auto'));
+ assert.equal(boxes('H5P.RowPapiJo 1.0',row([activity,activity]),'auto'),boxes('H5P.RowPapiJo 1.0',row([activity,activity]),'disabled'));
+ assert.doesNotThrow(()=>boxes('H5P.RowPapiJo 1.0',row([]),'auto'));
 });

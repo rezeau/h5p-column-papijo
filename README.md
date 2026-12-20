@@ -5,7 +5,7 @@ Display a list of content in a column format, each one below the next one.
 
 Column "Papi Jo" (the H5P.ColumnPapiJo library) is a modified version which accepts the "papi Jo" versions of Dialog Cards and Drag & Drop activities.
 
-Current release: **1.22.0** (prepared for release). Replace H5P.ConcordancesPapiJo 1.1 with 1.2 as the permitted child library; install ConcordancesPapiJo 1.2.0 separately where used. The Column 1.21 -> 1.22 minor-version boundary and updated child semantics support H5P recursive content upgrades, as established in Phase 3A, without a custom Column upgrade script. WordPress installation, recursive content upgrades and manual learner acceptance have passed. Column runtime behavior and H5P Core API 1.28 remain unchanged. Existing H5P.AdvancedTextPapiJo 1.3 and H5P.AccordionPapiJo 1.2 compatibility is retained.
+Current release: **1.23.0** (development, awaiting acceptance). Select H5P.RowPapiJo 1.0 in place of official Row. Install RowPapiJo 1.0.0 and RowColumnPapiJo 1.0.0 separately. Nested task discovery, separators and xAPI flattening recognize the customized Row. Generic presave delegation is retained. Existing official Row content requires separate migration review. InteractiveBookPapiJo 1.18.0 still needs its separate Row integration. No 1.23 package has been produced.
 
 Verification consumes the actual local AdvancedTextPapiJo 1.3.0, tooltip editor 1.2.0, and AccordionPapiJo 1.2.0 working-tree candidates read-only and fails if they are missing or have different versions. Installed WordPress H5P eligibility, upgrade UI, recursive engine, validator, and dependency traversal code run against in-memory fixtures, without loading WordPress or writing content/database/installed libraries. InteractiveBookPapiJo 1.18.0 adopts ColumnPapiJo 1.22 in its separate compatibility release.
 
@@ -25,7 +25,7 @@ references; both original subcontent UUIDs were retained. No custom Column upgra
 or parent runtime changes were required. Manual learner acceptance has passed, as reported
 by the user. Upgrade-related filtered-cache invalidation is expected H5P behaviour.
 
-## Release packaging
+## Retained 1.22 release packaging
 
 Build the libraries-only distribution with the existing release procedure:
 

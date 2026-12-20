@@ -146,8 +146,8 @@
         taskInstances.push(instance);
       }
 
-      // For H5P.Row, we'll retrieve the actual task instances
-      if (library === 'H5P.Row' && typeof instance.getInstances === 'function') {
+      // For H5P.RowPapiJo, we'll retrieve the actual task instances
+      if (library === 'H5P.RowPapiJo' && typeof instance.getInstances === 'function') {
         const rowColumns = instance.getInstances();
 
         if (Array.isArray(rowColumns)) {
@@ -240,7 +240,7 @@
       var thisHasMargin = (hasMargins.indexOf(libraryName) !== -1);
       let useBox = false;
 
-      if (libraryName === 'H5P.Row') {
+      if (libraryName === 'H5P.RowPapiJo') {
         let lastContent = null;
         let contentCount = content.params?.columns?.reduce((count, column) => {
           const contents = column.content?.params?.content;
@@ -528,7 +528,7 @@
       let childData = [];
 
       children.forEach(child => {
-        if (child.libraryInfo.machineName === 'H5P.Row') {
+        if (child.libraryInfo.machineName === 'H5P.RowPapiJo') {
           if (typeof child.getXAPIDataFromChildren === 'function') {
             const rowChildData = child.getXAPIDataFromChildren();
             if (Array.isArray(rowChildData)) {

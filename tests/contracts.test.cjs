@@ -9,13 +9,13 @@ const vm = require('node:vm');
 
 const root = path.resolve(__dirname, '..');
 
-test('library version is exactly ColumnPapiJo 1.21.0', () => {
+test('library version is exactly ColumnPapiJo 1.23.0', () => {
   const library = JSON.parse(fs.readFileSync(path.join(root, 'library.json'), 'utf8'));
 
   assert.equal(library.machineName, 'H5P.ColumnPapiJo');
   assert.deepEqual(
     [library.majorVersion, library.minorVersion, library.patchVersion],
-    [1, 21, 0]
+    [1, 23, 0]
   );
 });
 

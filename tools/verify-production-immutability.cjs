@@ -1,71 +1,18 @@
 'use strict';
-
 const fs = require('node:fs');
 const path = require('node:path');
 const { execFileSync } = require('node:child_process');
-
-const baseline = 'v1.20.0';
 const root = path.resolve(__dirname, '..');
-const protectedFiles = [
-  'scripts/h5p-column.js',
-  'presave.js',
-  'semantics.json',
-  'styles/h5p-column.css',
-  'icon.svg',
-];
-const languageFiles = execFileSync(
-  'git',
-  ['ls-tree', '-r', '--name-only', baseline, '--', 'language'],
-  { cwd: root, encoding: 'utf8' }
-).trim().split(/\r?\n/).filter(Boolean);
-protectedFiles.push(...languageFiles);
+const baseline = 'v1.22.0';
 
-const changed = [];
-const currentLanguageFiles = fs.readdirSync(path.join(root, 'language'), { withFileTypes: true })
-  .filter((entry) => entry.isFile() && entry.name.endsWith('.json'))
-  .map((entry) => `language/${entry.name}`)
-  .sort();
-if (JSON.stringify(currentLanguageFiles) !== JSON.stringify([...languageFiles].sort())) {
-  changed.push('language file set');
+const files = execFileSync('git', ['ls-tree', '-r', '--name-only', baseline], {cwd:root,encoding:'utf8'}).trim().split(/\r?\n/).filter(f => /^(presave.js|semantics.json|scripts\/|styles\/|language\/|icon.svg)/.test(f));
+const expectedLanguages=files.filter(f=>f.startsWith('language/')).sort();
+const actualLanguages=fs.readdirSync(path.join(root,'language')).filter(f=>f.endsWith('.json')).map(f=>'language/'+f).sort();
+if(JSON.stringify(expectedLanguages)!==JSON.stringify(actualLanguages)) throw Error('Language file set changed');
+for (const file of files) {
+ let expected = execFileSync('git',['show',baseline+':'+file],{cwd:root});
+ if(file === 'semantics.json') expected = Buffer.from(expected.toString().replace('H5P.Row 1.3','H5P.RowPapiJo 1.0'));
+ if(file === 'scripts/h5p-column.js') expected = Buffer.from(expected.toString().replaceAll("H5P.Row'", "H5P.RowPapiJo'").replace('For H5P.Row,','For H5P.RowPapiJo,'));
+ if(!fs.readFileSync(path.join(root,file)).equals(expected)) throw Error('Unapproved production change: '+file);
 }
-
-for (const file of protectedFiles) {
-  let baselineBytes = execFileSync(
-    'git',
-    ['show', `${baseline}:${file}`],
-    { cwd: root, encoding: 'buffer' }
-  );
-  if (file === 'semantics.json') {
-    let baselineText = baselineBytes.toString('utf8');
-    const replacements = [
-      ['H5P.AdvancedTextPapiJo 1.2', 'H5P.AdvancedTextPapiJo 1.3'],
-      ['H5P.AccordionPapiJo 1.1', 'H5P.AccordionPapiJo 1.2']
-    ];
-    for (const [from, to] of replacements) {
-      if (baselineText.split(from).length !== 2) {
-        throw new Error(`Expected exactly one ${from} declaration in ${baseline}:${file}.`);
-      }
-      baselineText = baselineText.replace(from, to);
-    }
-    const childAnchor = '"H5P.Collage 0.3",';
-    if (baselineText.split(childAnchor).length !== 2) {
-      throw new Error('Expected exactly one Collage child anchor in baseline semantics.');
-    }
-    const newline = baselineText.includes('\r\n') ? '\r\n' : '\n';
-    baselineText = baselineText.replace(childAnchor,
-      childAnchor + newline + '            "H5P.ConcordancesPapiJo 1.2",');
-    baselineBytes = Buffer.from(baselineText);
-  }
-  const workingBytes = fs.readFileSync(path.join(root, file));
-  if (!baselineBytes.equals(workingBytes)) {
-    changed.push(file);
-  }
-}
-
-if (changed.length > 0) {
-  console.error(`Unaffected production immutability check failed: ${changed.join(', ')}`);
-  process.exitCode = 1;
-}
-else {
-  console.log(`Unaffected production immutability check passed against ${baseline} (${protectedFiles.length} files).`);
-}
+console.log('Production preservation passed against '+baseline+' with approved Row substitutions.');

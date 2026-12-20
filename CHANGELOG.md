@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.23.0 - 2026-12-20
+
+- Replace H5P.Row 1.3 with H5P.RowPapiJo 1.0 in authoring semantics.
+- Recognize RowPapiJo in nested task discovery, separator calculations and child xAPI flattening.
+- Preserve centralized task classification and generic presave delegation.
+- Retain released CLI 1.21.1 and 1.22.0 independently from the 1.23 development junction.
+- Runtime acceptance and separate Interactive Book integration remain pending.
+
 ## 1.22.0 - 2026-12-01
 
 ### Compatibility
